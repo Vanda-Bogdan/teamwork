@@ -13,6 +13,7 @@ public abstract class AbstractFileReader<B> implements FileReader<B> {
         this.reader = reader;
     }
 
+    //todo валидация
     @Override
     public final void readData(B builder) {
         try {
