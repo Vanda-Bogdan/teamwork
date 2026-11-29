@@ -4,14 +4,17 @@ import filereader.FileReader;
 import model.EntityBuilder;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.time.LocalDate;
+import java.util.*;
 import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class FileDataStrategy<T, B extends EntityBuilder<T>> implements GetDataStrategy<T> {
 
@@ -31,23 +34,42 @@ public class FileDataStrategy<T, B extends EntityBuilder<T>> implements GetDataS
 
     @Override
     public List<T> getData() {
-        List<T> result = new ArrayList<>();
-
+//        List<T> result = new ArrayList<>();
+//
+//        try (BufferedReader br = Files.newBufferedReader(path)) {
+//
+//            FileReader<B> reader = readerFactory.apply(br);
+//
+//            while (true) {
+//                try {
+//                    reader.readData(builder);
+//                    result.add(builder.build());
+//                } catch (NoSuchElementException eof) {
+//                    break;
+//                }
+//            }
+//        } catch (IOException e) {
+//            throw new UncheckedIOException("Ошибка чтения файла: " + path, e);
+//        }
+//
+//        return result;
         try (BufferedReader br = Files.newBufferedReader(path)) {
             FileReader<B> reader = readerFactory.apply(br);
-
-            while (true) {
+            return Stream.generate(() -> {
                 try {
                     reader.readData(builder);
-                    result.add(builder.build());
-                } catch (NoSuchElementException eof) {
-                    break;
+                    return Optional.of(builder.build());
+                } catch (NoSuchElementException e) {
+                    return Optional.<T>empty();
                 }
-            }
+            })
+                    .takeWhile(Predicate.not(Optional::isEmpty))
+                    .flatMap(Optional::stream)
+                    .collect(Collectors.toCollection(ArrayList::new));
+
         } catch (IOException e) {
             throw new UncheckedIOException("Ошибка чтения файла: " + path, e);
         }
 
-        return result;
     }
 }
