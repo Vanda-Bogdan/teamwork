@@ -23,6 +23,7 @@ public class DisplayConsoleReader implements ConsoleReader<DisplayBuilder> {
         System.out.print("Введите частоту обновления: ");
         int refreshRate = Integer.parseInt(scanner.nextLine());
 
+        InputValidator.validateDisplay(model, diagonal, refreshRate);
         builder.setModel(model)
                 .setDiagonal(diagonal)
                 .setRefreshRate(refreshRate);

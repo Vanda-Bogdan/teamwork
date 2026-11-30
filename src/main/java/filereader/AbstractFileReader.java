@@ -8,6 +8,7 @@ import java.util.NoSuchElementException;
 public abstract class AbstractFileReader<B> implements FileReader<B> {
 
     protected final BufferedReader reader;
+    private int lineNumber;
 
     protected AbstractFileReader(BufferedReader reader) {
         this.reader = reader;
@@ -23,11 +24,12 @@ public abstract class AbstractFileReader<B> implements FileReader<B> {
                 if (line == null) {
                     throw new NoSuchElementException("Файл закончился");
                 }
+                lineNumber++;
             } while (line.isBlank());
 
-            String[] parts = line.split(";");
+            String[] parts = line.split(";", -1);
             if (parts.length != 3) {
-                throw new IllegalArgumentException("Неверный формат строки: " + line);
+                throw new IllegalArgumentException("Ожидаются три поля, разделённые «;».");
             }
 
             String text    = parts[0].trim();
@@ -36,6 +38,10 @@ public abstract class AbstractFileReader<B> implements FileReader<B> {
 
             fill(builder, text, decimal, integer);
 
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Строка " + lineNumber + ": неверный формат числа.", e);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Строка " + lineNumber + ": " + e.getMessage(), e);
         } catch (IOException e) {
             throw new UncheckedIOException("Ошибка чтения файла", e);
         }

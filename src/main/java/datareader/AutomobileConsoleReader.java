@@ -23,6 +23,7 @@ public class AutomobileConsoleReader implements ConsoleReader<AutomobileBuilder>
         System.out.print("Введите год производства: ");
         int year = Integer.parseInt(scanner.nextLine());
 
+        InputValidator.validateAutomobile(model, enginePower, year);
         builder.setModel(model)
                 .setEnginePower(enginePower)
                 .setYear(year);

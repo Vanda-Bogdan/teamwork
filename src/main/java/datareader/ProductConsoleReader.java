@@ -23,6 +23,7 @@ public class ProductConsoleReader implements ConsoleReader<ProductBuilder> {
         System.out.print("Введите количество: ");
         int quantity = Integer.parseInt(scanner.nextLine());
 
+        InputValidator.validateProduct(name, price, quantity);
         builder.setName(name)
                 .setPrice(price)
                 .setQuantity(quantity);

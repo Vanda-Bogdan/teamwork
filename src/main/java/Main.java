@@ -5,9 +5,11 @@ import datareader.ConsoleReader;
 import model.EntityBuilder;
 import sorter.Sorter;
 
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.function.Consumer;
 
@@ -23,27 +25,34 @@ public class Main {
 
                 menu.printMainMenu();
 
-                int choice = Integer.parseInt(scanner.nextLine());
+                try {
+                    int choice = Integer.parseInt(scanner.nextLine());
 
-                switch (choice) {
-                    case 0 -> {
-                        isRunning = false;
+                    switch (choice) {
+                        case 0 -> {
+                            isRunning = false;
+                        }
+                        case 1 -> {
+                            processEntity(new DisplayConfig(), menu, scanner);
+                        }
+                        case 2 -> {
+                            processEntity(new AutomobileConfig(), menu, scanner);
+                        }
+                        case 3 -> {
+                            processEntity(new ProductConfig(), menu, scanner);
+                        }
+                        default -> {
+                            System.out.println("Неверный выбор.");
+                        }
                     }
-                    case 1 -> {
-                        processEntity(new DisplayConfig(), menu, scanner);
-                    }
-                    case 2 -> {
-                        processEntity(new AutomobileConfig(), menu, scanner);
-                    }
-                    case 3 -> {
-                        processEntity(new ProductConfig(), menu, scanner);
-                    }
-                    default -> {
-                        System.out.println("Неверный выбор.");
-                        return;
-                    }
+                } catch (NumberFormatException e) {
+                    System.out.println("Неверный формат числа.");
+                } catch (IllegalArgumentException | UncheckedIOException e) {
+                    System.out.println(e.getMessage());
                 }
             }
+        } catch (NoSuchElementException e) {
+            System.out.println("Ввод завершён.");
         }
     }
 
@@ -54,6 +63,9 @@ public class Main {
         if (dataChoice == 1 || dataChoice == 2) {
             System.out.print("Введите количество объектов: ");
             size = Integer.parseInt(scanner.nextLine());
+            if (size < 0) {
+                throw new IllegalArgumentException("Количество объектов не может быть отрицательным.");
+            }
         }
 
         DataProvider<T> provider = new DataProvider<>();
@@ -72,7 +84,11 @@ public class Main {
             }
             case 3 -> {
                 System.out.print("Введите путь к файлу: ");
-                Path path = Path.of(scanner.nextLine().trim());
+                String input = scanner.nextLine().trim();
+                if (input.isBlank()) {
+                    throw new IllegalArgumentException("Введите непустой путь к файлу.");
+                }
+                Path path = Path.of(input);
                 strategy = new FileDataStrategy<>(builder, config::createFileReader, path);
             }
             default -> {
