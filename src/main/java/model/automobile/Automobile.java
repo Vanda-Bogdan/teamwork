@@ -1,6 +1,7 @@
 package model.automobile;
 
 import java.util.Comparator;
+import java.util.Objects;
 
 public class Automobile {
     private String model;
@@ -17,6 +18,22 @@ public class Automobile {
     public String toString() {
         return String.format("Модель: %-20s | Мощность: %6.1f л.с. | Год: %d",
                 model, enginePower, year);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (getClass() != o.getClass()) return false;
+        Automobile other = (Automobile) o;
+        return
+                Objects.equals(model, other.model) &&
+                year == other.year &&
+                enginePower == other.enginePower;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(model, year, enginePower);
     }
 
     public String getModel() {

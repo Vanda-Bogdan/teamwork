@@ -1,6 +1,7 @@
 package model.product;
 
 import java.util.Comparator;
+import java.util.Objects;
 
 public class Product {
     private String name;
@@ -17,6 +18,22 @@ public class Product {
     public String toString() {
         return String.format("Название: %-15s | Цена: %8.2f | Кол-во: %d",
                 name, price, quantity);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (getClass() != o.getClass()) return false;
+        Product other = (Product) o;
+        return
+                Objects.equals(name, other.name) &&
+                        quantity == other.quantity &&
+                        price == other.price;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, quantity, price);
     }
 
     public String getName() {
