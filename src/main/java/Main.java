@@ -1,15 +1,21 @@
-import filereader.FileReader;
 import getdata.*;
 import menu.*;
 import datareader.ConsoleReader;
 import model.EntityBuilder;
 import sorter.Sorter;
 
+import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 import java.util.function.Consumer;
+import counter.MultithreadedCounter;
+import java.util.concurrent.ExecutionException;
+
+import javax.swing.*;
+import java.io.File;
+import java.nio.file.Path;
 
 public class Main {
 
@@ -57,7 +63,7 @@ public class Main {
         }
 
         DataProvider<T> provider = new DataProvider<>();
-        GetDataStrategy<T> strategy = null;
+        GetDataStrategy<T> strategy;
 
         B builder = config.createBuilder();
 
@@ -71,8 +77,17 @@ public class Main {
                 strategy = new RandomDataStrategy<>(builder, randomizer, size);
             }
             case 3 -> {
-                System.out.print("Введите путь к файлу: ");
-                Path path = Path.of(scanner.nextLine().trim());
+                System.out.println("Открывается окно выбора файла...");
+                Path path = chooseFileViaWindowsDialog();
+
+                if (path == null) {
+                    System.out.println("Выбор файла отменен. Возврат в меню.");
+                    return;
+                }
+
+                System.out.println("Выбран файл: " + path.toAbsolutePath());
+                System.out.println("Чтение данных...");
+
                 strategy = new FileDataStrategy<>(builder, config::createFileReader, path);
             }
             default -> {
@@ -93,7 +108,70 @@ public class Main {
         System.out.println("\n--- Результат ---");
         data.forEach(item -> System.out.println(item.toString()));
 
+        multiThreadCount(data, scanner);
+
         System.out.println("\nНажмите Enter, чтобы вернуться в меню...");
         scanner.nextLine();
+    }
+
+    private static <T> void multiThreadCount(List<T> data, Scanner scanner) {
+        if (!data.isEmpty()) {
+            System.out.print("\nВведите номер элемента для подсчёта (от 1 до "
+                    + data.size() + "): ");
+
+            try {
+                int index = Integer.parseInt(scanner.nextLine());
+
+                if (index < 1 || index > data.size()) {
+                    System.out.println("Некорректный номер элемента.");
+                } else {
+                    T target = data.get(index - 1);
+
+                    long count = MultithreadedCounter.countOccurrences(data, target);
+
+                    System.out.println("\n--- Многопоточный подсчёт ---");
+                    System.out.println("Выбранный элемент: " + target);
+                    System.out.println("Количество вхождений: " + count);
+                }
+
+            } catch (NumberFormatException e) {
+                System.out.println("Необходимо ввести целое число.");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Подсчёт был прерван.");
+            }
+        }
+    }
+
+    private static Path chooseFileViaWindowsDialog() {
+        final Path[] resultPath = {null};
+
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                JFrame parentFrame = new JFrame();
+                parentFrame.setAlwaysOnTop(true);
+                parentFrame.setUndecorated(true);
+                parentFrame.setVisible(true);
+                parentFrame.setLocationRelativeTo(null);
+
+                JFileChooser fileChooser = new JFileChooser();
+                fileChooser.setDialogTitle("Выберите файл с данными");
+                fileChooser.setCurrentDirectory(new File("src/main/resources/input"));
+
+                int result = fileChooser.showOpenDialog(parentFrame);
+
+                if (result == JFileChooser.APPROVE_OPTION) {
+                    File selectedFile = fileChooser.getSelectedFile();
+                    resultPath[0] = selectedFile.toPath();
+                }
+
+                parentFrame.dispose();
+            });
+        } catch (InterruptedException | java.lang.reflect.InvocationTargetException e) {
+            System.err.println("Ошибка при открытии окна выбора файла: " + e.getMessage());
+            return null;
+        }
+
+        return resultPath[0];
     }
 }

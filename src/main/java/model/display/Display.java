@@ -1,6 +1,7 @@
 package model.display;
 
 import java.util.Comparator;
+import java.util.Objects;
 
 public class Display {
     private String model;
@@ -13,13 +14,26 @@ public class Display {
         this.refreshRate = refreshRate;
     }
 
-    public Display() {
-    }
-
     @Override
     public String toString() {
         return String.format("Модель: %-15s | Диагональ: %.1f | Частота: %d Гц",
                 model, diagonal, refreshRate);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (getClass() != o.getClass()) return false;
+        Display other = (Display) o;
+        return
+                Objects.equals(model, other.model) &&
+                        refreshRate == other.refreshRate &&
+                        diagonal == other.diagonal;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(model, refreshRate, diagonal);
     }
 
     public String getModel() {
