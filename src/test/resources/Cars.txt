@@ -1,0 +1,3 @@
+Toyota Corolla;132;2020
+Honda Civic;158;2022
+Mazda 6;194;2021
