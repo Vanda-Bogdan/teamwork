@@ -9,7 +9,8 @@ import model.automobile.AutomobileBuilder;
 import randomizer.AutomobileRandomizer;
 
 import java.io.BufferedReader;
-import java.util.Comparator;
+import sorter.SortChoice;
+
 import java.util.Scanner;
 import java.util.function.Consumer;
 
@@ -36,7 +37,7 @@ public class AutomobileConfig implements EntityConfig<Automobile, AutomobileBuil
     }
 
     @Override
-    public Comparator<Automobile> chooseSort(Menu menu) {
+    public SortChoice<Automobile> chooseSort(Menu menu) {
         return menu.chooseAutomobileSort();
     }
 }

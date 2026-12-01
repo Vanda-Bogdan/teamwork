@@ -2,6 +2,7 @@ import getdata.*;
 import menu.*;
 import datareader.ConsoleReader;
 import model.EntityBuilder;
+import sorter.SortChoice;
 import sorter.Sorter;
 
 import java.lang.reflect.InvocationTargetException;
@@ -99,11 +100,11 @@ public class Main {
         provider.setStrategy(strategy);
         List<T> data = provider.getData();
 
-        Comparator<T> comparator = config.chooseSort(menu);
-        if (comparator == null) {
+        SortChoice<T> sortChoice = config.chooseSort(menu);
+        if (sortChoice == null) {
             return;
         }
-        Sorter.sort(data, comparator);
+        sortChoice.applyTo(data);;
 
         System.out.println("\n--- Результат ---");
         data.forEach(item -> System.out.println(item.toString()));
