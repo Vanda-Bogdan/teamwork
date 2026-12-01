@@ -8,7 +8,7 @@ public class Display {
     private double diagonal;
     private int refreshRate;
 
-    Display(String model, double diagonal, int refreshRate) {
+    public Display(String model, double diagonal, int refreshRate) {
         this.model = model;
         this.diagonal = diagonal;
         this.refreshRate = refreshRate;
