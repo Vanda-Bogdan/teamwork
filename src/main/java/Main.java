@@ -95,6 +95,7 @@ public class Main {
                 System.out.println("3. По диагонали (по возрастанию)");
                 System.out.println("4. По диагонали (по убыванию)");
                 System.out.println("5. По частоте обновления (по убыванию)");
+                System.out.println("6. [Доп.задание] Сортировка только четных элементов по Частоте");
                 int sortChoice = Integer.parseInt(SCANNER.nextLine());
 
                 switch (sortChoice) {
@@ -103,6 +104,11 @@ public class Main {
                     case 3 -> Sorter.sort(displays, Display.BY_DIAGONAL);
                     case 4 -> Sorter.sort(displays, Display.BY_DIAGONAL.reversed());
                     case 5 -> Sorter.sort(displays, Display.BY_REFRESH_RATE.reversed());
+                    case 6 -> Sorter.sortEvenOnly(
+                            displays,
+                            Display.BY_REFRESH_RATE,
+                            Display::getRefreshRate
+                    );
                     default -> System.out.println("Неверный выбор, сортировка не применена.");
                 }
 
