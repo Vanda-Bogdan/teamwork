@@ -3,6 +3,7 @@ package sorter;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
 public class Sorter {
@@ -13,25 +14,39 @@ public class Sorter {
         list.sort(comparator);
     }
 
-    public static <T> void sortEvenOnly(List<T> list, Comparator<T> comparator, ToIntFunction<T> fieldExtractor) {
+    public static <T> void sortEvenOnly(List<T> list, Comparator<T> comparator, Function<T, Number> fieldExtractor) {
         if (list == null || list.size() < 2) return;
 
         int n = list.size();
 
         for (int i = 0; i < n - 1; i++) {
-            for (int j = 0; j < n - i - 1; j++) {
-                T current = list.get(j);
-                T next = list.get(j + 1);
+            T current = list.get(i);
+            long currentVal = fieldExtractor.apply(current).longValue();
 
-                int currentVal = fieldExtractor.applyAsInt(current);
-                int nextVal = fieldExtractor.applyAsInt(next);
 
-                if (currentVal % 2 == 0 && nextVal % 2 == 0) {
-                    if (comparator.compare(current, next) > 0) {
-                        list.set(j, next);
-                        list.set(j + 1, current);
+            if (currentVal % 2 != 0) {
+                continue;
+            }
+
+
+            int minIndex = i;
+            for (int j = i + 1; j < n; j++) {
+                T next = list.get(j);
+                long nextVal = fieldExtractor.apply(next).longValue();
+
+
+                if (nextVal % 2 == 0) {
+                    if (comparator.compare(list.get(minIndex), next) > 0) {
+                        minIndex = j;
                     }
                 }
+            }
+
+
+            if (minIndex != i) {
+                T temp = list.get(i);
+                list.set(i, list.get(minIndex));
+                list.set(minIndex, temp);
             }
         }
     }
