@@ -1,21 +1,17 @@
+package getdata;
+
 import filereader.AutomobileFileReader;
 import filereader.FileReader;
-import getdata.FileDataStrategy;
 import model.automobile.Automobile;
 import model.automobile.AutomobileBuilder;
-import model.display.Display;
-import model.display.DisplayBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
