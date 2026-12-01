@@ -49,17 +49,23 @@ public class Product {
     }
 
     public static final Comparator<Product> BY_NAME =
-            Comparator.comparing(Product::getName);
+            (left, right) -> left.getName().compareTo(right.getName());
 
     public static final Comparator<Product> BY_PRICE =
-            Comparator.comparingDouble(Product::getPrice);
+            (left, right) -> Double.compare(left.getPrice(), right.getPrice());
 
     public static final Comparator<Product> BY_QUANTITY =
-            Comparator.comparingInt(Product::getQuantity);
-    
+            (left, right) -> Integer.compare(left.getQuantity(), right.getQuantity());
 
-    public static final Comparator<Product> DEFAULT_SORT =
-            BY_NAME
-                    .thenComparing(BY_PRICE)
-                    .thenComparing(BY_QUANTITY);
+    public static final Comparator<Product> DEFAULT_SORT = (left, right) -> {
+        int result = BY_NAME.compare(left, right);
+        if (result != 0) {
+            return result;
+        }
+        result = BY_PRICE.compare(left, right);
+        if (result != 0) {
+            return result;
+        }
+        return BY_QUANTITY.compare(left, right);
+    };
 }
