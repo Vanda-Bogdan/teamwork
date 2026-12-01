@@ -49,17 +49,23 @@ public class Automobile {
     }
 
     public static final Comparator<Automobile> BY_MODEL =
-            Comparator.comparing(Automobile::getModel);
+            (left, right) -> left.getModel().compareTo(right.getModel());
 
     public static final Comparator<Automobile> BY_YEAR =
-            Comparator.comparingInt(Automobile::getYear);
+            (left, right) -> Integer.compare(left.getYear(), right.getYear());
 
     public static final Comparator<Automobile> BY_POWER =
-            Comparator.comparingDouble(Automobile::getEnginePower);
+            (left, right) -> Double.compare(left.getEnginePower(), right.getEnginePower());
 
-
-    public static final Comparator<Automobile> DEFAULT_SORT =
-            BY_MODEL
-                    .thenComparing(BY_YEAR)
-                    .thenComparing(BY_POWER);
+    public static final Comparator<Automobile> DEFAULT_SORT = (left, right) -> {
+        int result = BY_MODEL.compare(left, right);
+        if (result != 0) {
+            return result;
+        }
+        result = BY_YEAR.compare(left, right);
+        if (result != 0) {
+            return result;
+        }
+        return BY_POWER.compare(left, right);
+    };
 }
