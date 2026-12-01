@@ -1,5 +1,6 @@
+package getdata;
+
 import datareader.ConsoleReader;
-import getdata.ManualDataStrategy;
 import model.display.Display;
 import model.display.DisplayBuilder;
 import org.junit.jupiter.api.Test;

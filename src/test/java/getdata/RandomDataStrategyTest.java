@@ -1,4 +1,5 @@
-import getdata.RandomDataStrategy;
+package getdata;
+
 import model.display.Director;
 import model.display.Display;
 import model.display.DisplayBuilder;
