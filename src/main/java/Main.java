@@ -128,6 +128,8 @@ public class Main {
                 System.out.println("2. По модели (А-Я)");
                 System.out.println("3. По году (от старых к новым)");
                 System.out.println("4. По мощности (по убыванию)");
+                System.out.println("5. [Доп.задание] Сортировка только четных элементов по Году ");
+
                 int sortChoice = Integer.parseInt(SCANNER.nextLine());
 
                 switch (sortChoice) {
@@ -135,6 +137,7 @@ public class Main {
                     case 2 -> Sorter.sort(autos, Automobile.BY_MODEL);
                     case 3 -> Sorter.sort(autos, Automobile.BY_YEAR);
                     case 4 -> Sorter.sort(autos, Automobile.BY_POWER.reversed());
+                    case 5 -> Sorter.sortEvenOnly(autos, Automobile.BY_YEAR, Automobile::getYear);
                     default -> System.out.println("Неверный выбор, сортировка не применена.");
                 }
 
