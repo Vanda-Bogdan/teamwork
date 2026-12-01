@@ -159,6 +159,8 @@ public class Main {
                 System.out.println("3. По цене (от дешевых к дорогим)");
                 System.out.println("4. По цене (от дорогих к дешевым)");
                 System.out.println("5. По количеству (по убыванию)");
+                System.out.println("6. [Доп.задание] Сортировка только четных элементов по Цене");
+
                 int sortChoice = Integer.parseInt(SCANNER.nextLine());
 
                 switch (sortChoice) {
@@ -167,6 +169,7 @@ public class Main {
                     case 3 -> Sorter.sort(products, Product.BY_PRICE);
                     case 4 -> Sorter.sort(products, Product.BY_PRICE.reversed());
                     case 5 -> Sorter.sort(products, Product.BY_QUANTITY.reversed());
+                    case 6 -> Sorter.sortEvenOnly(products, Product.BY_PRICE, Product::getPrice);
                     default -> System.out.println("Неверный выбор, сортировка не применена.");
                 }
 
