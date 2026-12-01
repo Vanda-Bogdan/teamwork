@@ -3,6 +3,7 @@ package menu;
 import datareader.ConsoleReader;
 import filereader.FileReader;
 import model.EntityBuilder;
+import sorter.SortChoice;
 
 import java.io.BufferedReader;
 import java.util.Comparator;
@@ -14,5 +15,5 @@ public interface EntityConfig<T, B extends EntityBuilder<T>> {
     ConsoleReader<B> createConsoleReader(Scanner scanner);
     Consumer<B> createRandomizer(B builder);
     FileReader<B> createFileReader(BufferedReader reader);
-    Comparator<T> chooseSort(Menu menu);
+    SortChoice<T> chooseSort(Menu menu);
 }

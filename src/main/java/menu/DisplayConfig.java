@@ -7,6 +7,7 @@ import filereader.FileReader;
 import model.display.Display;
 import model.display.DisplayBuilder;
 import randomizer.DisplayRandomizer;
+import sorter.SortChoice;
 
 import java.io.BufferedReader;
 import java.util.Comparator;
@@ -36,7 +37,7 @@ public class DisplayConfig implements EntityConfig<Display, DisplayBuilder> {
     }
 
     @Override
-    public Comparator<Display> chooseSort(Menu menu) {
+    public SortChoice<Display> chooseSort(Menu menu) {
         return menu.chooseDisplaySort();
     }
 }

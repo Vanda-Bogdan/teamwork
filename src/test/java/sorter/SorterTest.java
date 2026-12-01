@@ -11,10 +11,12 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertIterableEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Тесты для Sorter.sort(List<T>, Comparator<T>).
+ * Тесты для {@link Sorter#sort} и {@link Sorter#sortOnlyEvenValues}.
  */
 public class SorterTest {
 
@@ -97,6 +99,30 @@ public class SorterTest {
                     new Display("B", 24.0, 144),
                     new Display("C", 22.0, 240)), list);
         }
+
+        @Test
+        @DisplayName("[Доп. 1] чётная частота: нечётные на месте, чётные по возрастанию частоты")
+        void sortOnlyEvenByRefreshRate() {
+            List<Display> list = new ArrayList<>(List.of(
+                    new Display("odd-61", 24.0, 61),
+                    new Display("even-240", 27.0, 240),
+                    new Display("odd-75", 22.0, 75),
+                    new Display("even-60", 24.0, 60),
+                    new Display("odd-145", 24.0, 145)));
+
+            Sorter.sortOnlyEvenValues(
+                    list,
+                    Display.BY_REFRESH_RATE,
+                    d -> d.getRefreshRate() % 2 == 0);
+
+            assertEquals(List.of(61, 75, 145), List.of(
+                    list.get(0).getRefreshRate(),
+                    list.get(2).getRefreshRate(),
+                    list.get(4).getRefreshRate()));
+            assertIterableEquals(List.of(60, 240), List.of(
+                    list.get(1).getRefreshRate(),
+                    list.get(3).getRefreshRate()));
+        }
     }
 
     // =====================================================================
@@ -162,6 +188,30 @@ public class SorterTest {
 
             assertEquals(List.of("Audi", "BMW", "BMW", "Lada", "Lada"),
                     list.stream().map(Automobile::getModel).toList());
+        }
+
+        @Test
+        @DisplayName("[Доп. 1] чётный год: нечётные на месте, чётные по возрастанию года")
+        void sortOnlyEvenByYear() {
+            List<Automobile> list = new ArrayList<>(List.of(
+                    new Automobile("A", 100.0, 2019),
+                    new Automobile("B", 100.0, 2020),
+                    new Automobile("C", 100.0, 2017),
+                    new Automobile("D", 100.0, 2018),
+                    new Automobile("E", 100.0, 2015)));
+
+            Sorter.sortOnlyEvenValues(
+                    list,
+                    Automobile.BY_YEAR,
+                    a -> a.getYear() % 2 == 0);
+
+            assertEquals(List.of(2019, 2017, 2015), List.of(
+                    list.get(0).getYear(),
+                    list.get(2).getYear(),
+                    list.get(4).getYear()));
+            assertIterableEquals(List.of(2018, 2020), List.of(
+                    list.get(1).getYear(),
+                    list.get(3).getYear()));
         }
     }
 
@@ -229,10 +279,34 @@ public class SorterTest {
             assertEquals(List.of(3, 5, 10, 50, 50),
                     list.stream().map(Product::getQuantity).toList());
         }
+
+        @Test
+        @DisplayName("[Доп. 1] чётное количество: нечётные на месте, чётные по возрастанию количества")
+        void sortOnlyEvenByQuantity() {
+            List<Product> list = new ArrayList<>(List.of(
+                    new Product("odd-5", 1.0, 5),
+                    new Product("even-8", 1.0, 8),
+                    new Product("odd-3", 1.0, 3),
+                    new Product("even-2", 1.0, 2),
+                    new Product("odd-7", 1.0, 7)));
+
+            Sorter.sortOnlyEvenValues(
+                    list,
+                    Product.BY_QUANTITY,
+                    p -> p.getQuantity() % 2 == 0);
+
+            assertEquals(List.of(5, 3, 7), List.of(
+                    list.get(0).getQuantity(),
+                    list.get(2).getQuantity(),
+                    list.get(4).getQuantity()));
+            assertIterableEquals(List.of(2, 8), List.of(
+                    list.get(1).getQuantity(),
+                    list.get(3).getQuantity()));
+        }
     }
 
     // =====================================================================
-    // Общие случаи Sorter.sort
+    // Общие случаи
     // =====================================================================
 
     @Nested
@@ -281,6 +355,26 @@ public class SorterTest {
                     new Product("Apple", 1.0, 50),
                     new Product("Bread", 2.5, 10),
                     new Product("Milk", 3.0, 5)), list);
+        }
+
+        @Test
+        @DisplayName("[Доп. 1] без чётных количеств список Product не меняется")
+        void sortOnlyEvenWhenNoEvens() {
+            List<Product> products = new ArrayList<>(List.of(
+                    new Product("A", 1.0, 1),
+                    new Product("B", 1.0, 3),
+                    new Product("C", 1.0, 5)));
+            List<Product> expected = List.of(
+                    new Product("A", 1.0, 1),
+                    new Product("B", 1.0, 3),
+                    new Product("C", 1.0, 5));
+
+            Sorter.sortOnlyEvenValues(
+                    products,
+                    Product.BY_QUANTITY,
+                    p -> p.getQuantity() % 2 == 0);
+
+            assertEquals(expected, products);
         }
     }
 }

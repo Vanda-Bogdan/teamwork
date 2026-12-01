@@ -7,6 +7,7 @@ import filereader.ProductFileReader;
 import model.product.Product;
 import model.product.ProductBuilder;
 import randomizer.ProductRandomizer;
+import sorter.SortChoice;
 
 import java.io.BufferedReader;
 import java.util.Comparator;
@@ -36,7 +37,7 @@ public class ProductConfig implements EntityConfig<Product, ProductBuilder> {
     }
 
     @Override
-    public Comparator<Product> chooseSort(Menu menu) {
+    public SortChoice<Product> chooseSort(Menu menu) {
         return menu.chooseProductSort();
     }
 }

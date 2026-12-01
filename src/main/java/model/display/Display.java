@@ -48,27 +48,24 @@ public class Display {
         return refreshRate;
     }
 
-    //уберу реализацию интерфейса Comparable таким способом
-    /*@Override
-    public int compareTo(Display other) {
-        return Comparator.comparing(Display::getModel)
-                .thenComparingDouble(Display::getDiagonal)
-                .thenComparingInt(Display::getRefreshRate)
-                .compare(this, other);
-    }*/
-
     public static final Comparator<Display> BY_MODEL =
-            Comparator.comparing(Display::getModel);
+            (left, right) -> left.getModel().compareTo(right.getModel());
 
     public static final Comparator<Display> BY_DIAGONAL =
-            Comparator.comparingDouble(Display::getDiagonal);
+            (left, right) -> Double.compare(left.getDiagonal(), right.getDiagonal());
 
     public static final Comparator<Display> BY_REFRESH_RATE =
-            Comparator.comparingInt(Display::getRefreshRate);
+            (left, right) -> Integer.compare(left.getRefreshRate(), right.getRefreshRate());
 
-
-    public static final Comparator<Display> DEFAULT_SORT =
-            BY_MODEL
-                    .thenComparing(BY_DIAGONAL)
-                    .thenComparing(BY_REFRESH_RATE);
+    public static final Comparator<Display> DEFAULT_SORT = (left, right) -> {
+        int result = BY_MODEL.compare(left, right);
+        if (result != 0) {
+            return result;
+        }
+        result = BY_DIAGONAL.compare(left, right);
+        if (result != 0) {
+            return result;
+        }
+        return BY_REFRESH_RATE.compare(left, right);
+    };
 }
