@@ -1,6 +1,7 @@
 package datareader;
 
 import model.automobile.AutomobileBuilder;
+import validator.InputValidator;
 
 import java.util.Scanner;
 
@@ -14,14 +15,9 @@ public class AutomobileConsoleReader implements ConsoleReader<AutomobileBuilder>
 
     @Override
     public void readData(AutomobileBuilder builder) {
-        System.out.print("Введите модель автомобиля: ");
-        String model = scanner.nextLine();
-
-        System.out.print("Введите мощность двигателя (л.с.): ");
-        double enginePower = Double.parseDouble(scanner.nextLine());
-
-        System.out.print("Введите год производства: ");
-        int year = Integer.parseInt(scanner.nextLine());
+        String model = InputValidator.readNonEmptyLine(scanner, "Введите модель автомобиля: ");
+        double enginePower = InputValidator.readDouble(scanner, "Введите мощность двигателя (л.с., 0.1–2000): ", 0.1, 2000.0);
+        int year = InputValidator.readInt(scanner, "Введите год производства (1886–2026): ", 1886, 2026);
 
         builder.setModel(model)
                 .setEnginePower(enginePower)

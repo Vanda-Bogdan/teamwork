@@ -5,6 +5,7 @@ import model.EntityBuilder;
 import sorter.SortChoice;
 import sorter.Sorter;
 
+import java.io.UncheckedIOException;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Path;
 import java.util.Comparator;
@@ -12,6 +13,8 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.function.Consumer;
 import counter.MultithreadedCounter;
+import validator.InputValidator;
+
 import java.util.concurrent.ExecutionException;
 
 import javax.swing.*;
@@ -30,7 +33,7 @@ public class Main {
 
                 menu.printMainMenu();
 
-                int choice = Integer.parseInt(scanner.nextLine());
+                int choice = InputValidator.readInt(scanner, "Ваш выбор: ", 0, 3);
 
                 switch (choice) {
                     case 0 -> {
@@ -46,7 +49,7 @@ public class Main {
                         processEntity(new ProductConfig(), menu, scanner);
                     }
                     default -> {
-                        System.out.println("Неверный выбор.");
+                        System.out.println(ConsoleColors.red("Неверный выбор."));
                         return;
                     }
                 }
@@ -60,7 +63,7 @@ public class Main {
         int size = 0;
         if (dataChoice == 1 || dataChoice == 2) {
             System.out.print("Введите количество объектов: ");
-            size = Integer.parseInt(scanner.nextLine());
+            size = InputValidator.readPositiveInt(scanner, "Введите количество объектов (>= 1): ", 1);
         }
 
         DataProvider<T> provider = new DataProvider<>();
@@ -92,13 +95,26 @@ public class Main {
                 strategy = new FileDataStrategy<>(builder, config::createFileReader, path);
             }
             default -> {
-                System.out.println("Неверный выбор.");
+                System.out.println(ConsoleColors.red("Неверный выбор."));
                 return;
             }
         }
 
         provider.setStrategy(strategy);
-        List<T> data = provider.getData();
+        List<T> data;
+        try {
+            data = provider.getData();
+        } catch (IllegalArgumentException e) {
+            System.out.println(ConsoleColors.red("Ошибка в файле: " + e.getMessage()));
+            System.out.println("\nНажмите Enter, чтобы вернуться в меню...");
+            scanner.nextLine();
+            return;
+        } catch (UncheckedIOException e) {
+            System.out.println(ConsoleColors.red(e.getMessage()));
+            System.out.println("\nНажмите Enter, чтобы вернуться в меню...");
+            scanner.nextLine();
+            return;
+        }
 
         SortChoice<T> sortChoice = config.chooseSort(menu);
         if (sortChoice == null) {
@@ -111,29 +127,23 @@ public class Main {
 
         multiThreadCount(data, scanner);
 
-        System.out.println("\nНажмите Enter, чтобы вернуться в меню...");
-        scanner.nextLine();
+        InputValidator.waitForEnter(scanner, "\nНажмите Enter, чтобы вернуться в меню...");
     }
 
     private static <T> void multiThreadCount(List<T> data, Scanner scanner) {
         if (!data.isEmpty()) {
-            System.out.print("\nВведите номер элемента для подсчёта (от 1 до "
-                    + data.size() + "): ");
 
             try {
-                int index = Integer.parseInt(scanner.nextLine());
+                int index = InputValidator.readInt(scanner, "\nВведите номер элемента для подсчёта (от 1 до " + data.size() + "): ",
+                        1, data.size());
 
-                if (index < 1 || index > data.size()) {
-                    System.out.println("Некорректный номер элемента.");
-                } else {
-                    T target = data.get(index - 1);
+                T target = data.get(index - 1);
 
-                    long count = MultithreadedCounter.countOccurrences(data, target);
+                long count = MultithreadedCounter.countOccurrences(data, target);
 
-                    System.out.println("\n--- Многопоточный подсчёт ---");
-                    System.out.println("Выбранный элемент: " + target);
-                    System.out.println("Количество вхождений: " + count);
-                }
+                System.out.println("\n--- Многопоточный подсчёт ---");
+                System.out.println("Выбранный элемент: " + target);
+                System.out.println("Количество вхождений: " + count);
 
             } catch (NumberFormatException e) {
                 System.out.println("Необходимо ввести целое число.");

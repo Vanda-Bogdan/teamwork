@@ -35,14 +35,15 @@ public class FileDataStrategy<T, B extends EntityBuilder<T>> implements GetDataS
 
         try (BufferedReader br = Files.newBufferedReader(path)) {
             FileReader<B> reader = readerFactory.apply(br);
+
             return Stream.generate(() -> {
-                try {
-                    reader.readData(builder);
-                    return Optional.of(builder.build());
-                } catch (NoSuchElementException e) {
-                    return Optional.<T>empty();
-                }
-            })
+                        try {
+                            reader.readData(builder);
+                            return Optional.of(builder.build());
+                        } catch (NoSuchElementException e) {
+                            return Optional.<T>empty();
+                        }
+                    })
                     .takeWhile(Predicate.not(Optional::isEmpty))
                     .flatMap(Optional::stream)
                     .collect(Collectors.toCollection(ArrayList::new));
