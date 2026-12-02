@@ -38,22 +38,10 @@ public class Main {
                 int choice = InputValidator.readInt(scanner, "Ваш выбор: ", 0, 3);
 
                 switch (choice) {
-                    case 0 -> {
-                        isRunning = false;
-                    }
-                    case 1 -> {
-                        processEntity(new DisplayConfig(), menu, scanner);
-                    }
-                    case 2 -> {
-                        processEntity(new AutomobileConfig(), menu, scanner);
-                    }
-                    case 3 -> {
-                        processEntity(new ProductConfig(), menu, scanner);
-                    }
-                    default -> {
-                        System.out.println(ConsoleColors.red("Неверный выбор."));
-                        return;
-                    }
+                    case 0 -> isRunning = false;
+                    case 1 -> processEntity(new DisplayConfig(), menu, scanner);
+                    case 2 -> processEntity(new AutomobileConfig(), menu, scanner);
+                    case 3 -> processEntity(new ProductConfig(), menu, scanner);
                 }
             }
         }

@@ -31,7 +31,7 @@ public class Menu {
         System.out.println("1. Вручную");
         System.out.println("2. Случайно");
         System.out.println("3. Из файла");
-        return Integer.parseInt(scanner.nextLine());
+        return InputValidator.readInt(scanner, "Ваш выбор: ", 1, 3);
     }
 
     public boolean askSaveToFile() {
