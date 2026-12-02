@@ -1,3 +1,4 @@
+import counter.CounterResult;
 import getdata.*;
 import menu.*;
 import datareader.ConsoleReader;
@@ -131,16 +132,16 @@ public class Main {
             FileSaver.appendToFile(data, fileName);
         }
 
-        multiThreadCount(data, scanner);
+        CounterResult countResult = multiThreadCount(data, scanner);
 
         InputValidator.waitForEnter(scanner, "\nНажмите Enter, чтобы вернуться в меню...");
     }
 
-    private static <T> void multiThreadCount(List<T> data, Scanner scanner) {
+    private static <T> CounterResult multiThreadCount(List<T> data, Scanner scanner) {
         if (!data.isEmpty()) {
 
             try {
-                int index = InputValidator.readInt(scanner, "\nВведите номер элемента для подсчёта (от 1 до " + data.size() + "): ",
+                int index = InputValidator.readInt(scanner, "\n[Доп. задание 4] Введите номер элемента для подсчёта (от 1 до " + data.size() + "): ",
                         1, data.size());
 
                 T target = data.get(index - 1);
@@ -151,13 +152,19 @@ public class Main {
                 System.out.println("Выбранный элемент: " + target);
                 System.out.println("Количество вхождений: " + count);
 
+                return new CounterResult(count, target.toString());
+
             } catch (NumberFormatException e) {
                 System.out.println("Необходимо ввести целое число.");
+                return new CounterResult();
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 System.out.println("Подсчёт был прерван.");
+                return new CounterResult();
             }
         }
+
+        return new CounterResult();
     }
 
     private static Path chooseFileViaWindowsDialog() {
