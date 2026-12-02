@@ -4,6 +4,7 @@ import model.automobile.Automobile;
 import model.display.Display;
 import model.product.Product;
 import sorter.SortChoice;
+import validator.InputValidator;
 
 import java.util.Comparator;
 import java.util.Scanner;
@@ -34,8 +35,8 @@ public class Menu {
     }
 
     public boolean askSaveToFile() {
-        System.out.print("\nСохранить отсортированные данные в файл? (1 - Да, 0 - Нет): ");
-        int choice = Integer.parseInt(scanner.nextLine());
+        int choice = InputValidator.readInt(scanner, "\nСохранить отсортированные данные в файл? (1 - Да, 0 - Нет): ",
+                0, 1);
         return (choice == 1);
     }
 
