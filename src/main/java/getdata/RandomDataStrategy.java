@@ -24,17 +24,6 @@ public class RandomDataStrategy<T, B extends EntityBuilder<T>> implements GetDat
     @Override
     public List<T> getData() {
 
-//        List<T> result = new ArrayList<>();
-//
-//        for (int i = 0; i < size; i++) {
-//            // Здесь генерируются случайные значения
-//            // и передаются в Builder.
-//
-//            result.add(builder.build());
-//        }
-//
-//        return result;
-
         return IntStream.range(0, size)
                 .mapToObj(i -> {
                     randomizer.accept(builder);
