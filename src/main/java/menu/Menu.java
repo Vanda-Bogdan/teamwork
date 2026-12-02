@@ -33,6 +33,12 @@ public class Menu {
         return Integer.parseInt(scanner.nextLine());
     }
 
+    public boolean askSaveToFile() {
+        System.out.print("\nСохранить отсортированные данные в файл? (1 - Да, 0 - Нет): ");
+        int choice = Integer.parseInt(scanner.nextLine());
+        return (choice == 1);
+    }
+
     public SortChoice<Display> chooseDisplaySort() {
         System.out.println("\nВыберите способ сортировки Display:");
         System.out.println("1. По умолчанию (Модель -> Диагональ -> Частота)");

@@ -2,6 +2,7 @@ import getdata.*;
 import menu.*;
 import datareader.ConsoleReader;
 import model.EntityBuilder;
+import saver.FileSaver;
 import sorter.SortChoice;
 import sorter.Sorter;
 
@@ -124,6 +125,11 @@ public class Main {
 
         System.out.println("\n--- Результат ---");
         data.forEach(item -> System.out.println(item.toString()));
+
+        if (menu.askSaveToFile()) {
+            String fileName = "output.txt";
+            FileSaver.appendToFile(data, fileName);
+        }
 
         multiThreadCount(data, scanner);
 
