@@ -1,0 +1,15 @@
+Toyota Camry;249.0;2023
+BMW M5;625.0;2022
+Lada Vesta;113.0;2021
+Audi A6;340.0;2020
+Kia Rio;123.0;2019
+Mercedes-Benz E-Class;333.0;2024
+Hyundai Solaris;123.0;2018
+Volkswagen Passat;280.0;2021
+Skoda Octavia;180.0;2020
+Ford Focus;125.0;2017
+Renault Logan;113.0;2019
+Mazda 6;231.0;2022
+Nissan Qashqai;158.0;2023
+Honda Civic;182.0;2021
+Volvo XC90;300.0;2024

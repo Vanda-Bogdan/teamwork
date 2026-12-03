@@ -1,0 +1,15 @@
+Bread;2.5;10
+Apple;1.0;50
+Milk;3.0;5
+Cheese;12.75;3
+Butter;4.20;8
+Eggs;3.80;30
+Rice;2.10;25
+Pasta;1.90;40
+Coffee;15.50;12
+Tea;7.25;20
+Sugar;1.15;15
+Salt;0.85;60
+Oil;6.40;7
+Chocolate;4.99;18
+Water;0.99;100
