@@ -33,10 +33,12 @@ public class FileDataStrategy<T, B extends EntityBuilder<T>> implements GetDataS
     @Override
     public List<T> getData() {
 
+        List<T> result;
+
         try (BufferedReader br = Files.newBufferedReader(path)) {
             FileReader<B> reader = readerFactory.apply(br);
 
-            return Stream.generate(() -> {
+            result = Stream.generate(() -> {
                         try {
                             reader.readData(builder);
                             return Optional.of(builder.build());
@@ -51,6 +53,12 @@ public class FileDataStrategy<T, B extends EntityBuilder<T>> implements GetDataS
         } catch (IOException e) {
             throw new UncheckedIOException("Ошибка чтения файла: " + path, e);
         }
+
+        if (result.isEmpty()) {
+            throw new IllegalArgumentException("Файл пуст: " + path.getFileName());
+        }
+
+        return result;
 
     }
 }
