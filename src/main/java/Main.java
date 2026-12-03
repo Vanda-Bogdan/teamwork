@@ -115,12 +115,15 @@ public class Main {
         System.out.println("\n--- Результат ---");
         data.forEach(item -> System.out.println(item.toString()));
 
-        if (menu.askSaveToFile()) {
-            String fileName = "output.txt";
-            FileSaver.appendToFile(data, fileName);
+        if (menu.askSaveToFile("Сохранить отсортированные данные в файл?")) {
+            FileSaver.appendToFile(data, "output.txt");
         }
 
         CounterResult countResult = multiThreadCount(data, scanner);
+
+        if (menu.askSaveToFile("Сохранить результат поиска в файл?")) {
+            FileSaver.appendCounterResult(countResult, "results.txt");
+        }
 
         InputValidator.waitForEnter(scanner, "\nНажмите Enter, чтобы вернуться в меню...");
     }

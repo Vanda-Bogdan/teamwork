@@ -6,7 +6,6 @@ import model.product.Product;
 import sorter.SortChoice;
 import validator.InputValidator;
 
-import java.util.Comparator;
 import java.util.Scanner;
 
 public class Menu {
@@ -34,10 +33,9 @@ public class Menu {
         return InputValidator.readInt(scanner, "Ваш выбор: ", 1, 3);
     }
 
-    public boolean askSaveToFile() {
-        int choice = InputValidator.readInt(scanner, "\nСохранить отсортированные данные в файл? (1 - Да, 0 - Нет): ",
-                0, 1);
-        return (choice == 1);
+    public boolean askSaveToFile(String message) {
+        int choice = InputValidator.readInt(scanner, "\n" + message + " (1 - Да, 0 - Нет): ", 0, 1);
+        return choice == 1;
     }
 
     public SortChoice<Display> chooseDisplaySort() {
