@@ -25,6 +25,8 @@ import java.nio.file.Path;
 
 public class Main {
 
+    private static final String OUTPUT_FILE = "output.txt";
+
     public static void main(String[] args) {
 
         try (Scanner scanner = new Scanner(System.in)) {
@@ -115,14 +117,14 @@ public class Main {
         System.out.println("\n--- Результат ---");
         data.forEach(item -> System.out.println(item.toString()));
 
-        if (menu.askSaveToFile("Сохранить отсортированные данные в файл?")) {
-            FileSaver.appendToFile(data, "output.txt");
-        }
-
         CounterResult countResult = multiThreadCount(data, scanner);
 
-        if (menu.askSaveToFile("Сохранить результат поиска в файл?")) {
-            FileSaver.appendCounterResult(countResult, "results.txt");
+        if (menu.askSaveToFile("Сохранить все результаты в файл?")) {
+            FileSaver.appendToFile(data, OUTPUT_FILE);
+
+            if (!countResult.getElement().isEmpty()) {
+                FileSaver.appendCounterResult(countResult, OUTPUT_FILE);
+            }
         }
 
         InputValidator.waitForEnter(scanner, "\nНажмите Enter, чтобы вернуться в меню...");
