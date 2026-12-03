@@ -1,5 +1,6 @@
 package saver;
 
+import counter.CounterResult;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -19,6 +20,28 @@ public class FileSaver {
             for (T item : data) {
                 writer.write(item + "\n");
             }
+
+            writer.write("--------------------------------------------------\n");
+
+            System.out.println("Данные успешно добавлены в файл: " + filePath);
+
+        } catch (IOException e) {
+            System.out.println("Ошибка записи: " + e.getMessage());
+        }
+    }
+
+    public static void appendCounterResult(CounterResult result, String filePath) {
+        if (result == null || result.getElement().isEmpty()) {
+            System.out.println("Результата нет, сохранять нечего.");
+            return;
+        }
+
+        try (FileWriter writer = new FileWriter(filePath, true)) {
+
+            writer.write("\n--- Результат многопоточного поиска от " + LocalDateTime.now() + " ---\n");
+
+            writer.write("Элемент: " + result.getElement() + "\n");
+            writer.write("Количество вхождений: " + result.getCount() + "\n");
 
             writer.write("--------------------------------------------------\n");
 
