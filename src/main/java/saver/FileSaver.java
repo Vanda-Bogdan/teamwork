@@ -4,9 +4,13 @@ import counter.CounterResult;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class FileSaver {
+
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+
     public static <T> void appendToFile(List<T> data, String filePath) {
         if (data == null || data.isEmpty()) {
             System.out.println("Список пуст, сохранять нечего.");
@@ -15,7 +19,7 @@ public class FileSaver {
 
         try (FileWriter writer = new FileWriter(filePath, true)) {
 
-            writer.write("\n--- Сохранение от " + LocalDateTime.now() + " ---\n");
+            writer.write("\n--- Сохранение от " + LocalDateTime.now().format(FORMATTER) + " ---\n");
 
             for (T item : data) {
                 writer.write(item + "\n");
@@ -38,7 +42,7 @@ public class FileSaver {
 
         try (FileWriter writer = new FileWriter(filePath, true)) {
 
-            writer.write("\n--- Результат многопоточного поиска от " + LocalDateTime.now() + " ---\n");
+            writer.write("\n--- Результат многопоточного поиска от " + LocalDateTime.now().format(FORMATTER) + " ---\n");
 
             writer.write("Элемент: " + result.getElement() + "\n");
             writer.write("Количество вхождений: " + result.getCount() + "\n");
