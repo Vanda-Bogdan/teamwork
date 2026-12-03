@@ -3,78 +3,88 @@ package getdata;
 import datareader.ConsoleReader;
 import model.display.Display;
 import model.display.DisplayBuilder;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.doAnswer;
 
-@ExtendWith(MockitoExtension.class)
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 public class ManualDataStrategyTest {
 
-   @Mock
-   ConsoleReader<DisplayBuilder> dataReader;
-
    @Test
-    void shouldReturnOneDisplay() {
+   @DisplayName("size = 1: возвращает один Display с заполненными полями")
+   void shouldReturnOneDisplay() {
+      DisplayBuilder displayBuilder = new DisplayBuilder();
 
-       DisplayBuilder displayBuilder = new DisplayBuilder();
+      // Ручная реализация ConsoleReader: заполняет билдер без консоли
+      ConsoleReader<DisplayBuilder> dataReader = b -> {
+         b.setModel("Apple MacBook Air M5");
+         b.setDiagonal(13.6);
+         b.setRefreshRate(60);
+      };
 
-       doAnswer(invocation -> {
-          DisplayBuilder b = invocation.getArgument(0);
-          b.setDiagonal(13.6);
-          b.setModel("Apple MacBook Air M5");
-          b.setRefreshRate(60);
-          return null;
-       }).when(dataReader).readData(displayBuilder);
+      ManualDataStrategy<Display, DisplayBuilder> strategy =
+              new ManualDataStrategy<>(displayBuilder, dataReader, 1);
 
-       ManualDataStrategy<Display, DisplayBuilder> strategy = new ManualDataStrategy<>(displayBuilder, dataReader, 1);
+      List<Display> result = strategy.getData();
 
-       List<Display> result = strategy.getData();
-
-       assertEquals(1, result.size());
-       assertEquals(13.6, result.getFirst().getDiagonal());
-       assertEquals(60, result.getFirst().getRefreshRate());
-       assertEquals("Apple MacBook Air M5", result.getFirst().getModel());
+      assertEquals(1, result.size());
+      assertEquals(13.6, result.getFirst().getDiagonal());
+      assertEquals(60, result.getFirst().getRefreshRate());
+      assertEquals("Apple MacBook Air M5", result.getFirst().getModel());
    }
 
    @Test
+   @DisplayName("size = 2: возвращает два Display, readData вызывается дважды")
    void shouldReturnMultiDisplay() {
-
       DisplayBuilder displayBuilder = new DisplayBuilder();
 
-      doAnswer(invocation -> {
-         DisplayBuilder b1 = invocation.getArgument(0);
-         DisplayBuilder b2 = invocation.getArgument(0);
-         b1.setDiagonal(13.6);
-         b1.setModel("Apple MacBook Air M5");
-         b1.setRefreshRate(60);
+      // Счётчик вызовов — проверяем, что readData вызван ровно size раз
+      AtomicInteger calls = new AtomicInteger(0);
 
-         b2.setDiagonal(13.6);
-         b2.setModel("Apple MacBook Air M5");
-         b2.setRefreshRate(60);
+      // Каждый вызов заполняет билдер своими данными
+      ConsoleReader<DisplayBuilder> dataReader = b -> {
+         int n = calls.incrementAndGet();
+         if (n == 1) {
+            b.setModel("Apple MacBook Air M5");
+            b.setDiagonal(13.6);
+            b.setRefreshRate(60);
+         } else {
+            b.setModel("HONOR MagicBook X16 AMD 2025");
+            b.setDiagonal(16.0);
+            b.setRefreshRate(60);
+         }
+      };
 
-         return null;
-      }).when(dataReader).readData(displayBuilder);
-
-      ManualDataStrategy<Display, DisplayBuilder> strategy = new ManualDataStrategy<>(displayBuilder, dataReader, 2);
+      ManualDataStrategy<Display, DisplayBuilder> strategy =
+              new ManualDataStrategy<>(displayBuilder, dataReader, 2);
 
       List<Display> result = strategy.getData();
 
       assertEquals(2, result.size());
+      assertEquals("Apple MacBook Air M5", result.get(0).getModel());
+      assertEquals(13.6, result.get(0).getDiagonal());
+      assertEquals("HONOR MagicBook X16 AMD 2025", result.get(1).getModel());
+      assertEquals(16.0, result.get(1).getDiagonal());
+      assertEquals(2, calls.get());   // readData вызван ровно 2 раза
    }
 
    @Test
+   @DisplayName("size = 0: пустой список, readData не вызывается")
    void shouldReturnZeroDisplay() {
-
       DisplayBuilder displayBuilder = new DisplayBuilder();
 
-      ManualDataStrategy<Display, DisplayBuilder> strategy = new ManualDataStrategy<>(displayBuilder, dataReader, 0);
+      AtomicInteger calls = new AtomicInteger(0);
+      ConsoleReader<DisplayBuilder> dataReader = b -> calls.incrementAndGet();
+
+      ManualDataStrategy<Display, DisplayBuilder> strategy =
+              new ManualDataStrategy<>(displayBuilder, dataReader, 0);
 
       List<Display> result = strategy.getData();
 
       assertEquals(0, result.size());
+      assertEquals(0, calls.get());   // readData НЕ вызывался
    }
 }
